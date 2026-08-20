@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.env
+data/
+spine_ai.db
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+dist/
+secrets/*
+!secrets/README.md

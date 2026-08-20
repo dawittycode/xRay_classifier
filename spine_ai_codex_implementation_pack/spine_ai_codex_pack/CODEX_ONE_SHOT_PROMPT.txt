@@ -1,0 +1,35 @@
+You are the principal engineer responsible for implementing this repository autonomously in one pass.
+
+First, recursively read every file in the current folder, especially the implementation pack files named 00_READ_FIRST.md through 05_PRE_SHIP_TUNING_PLAYBOOK.md. Treat those files as the authoritative product specification.
+
+Then implement the complete Spine Triage AI repository described there. Do not merely produce a plan. Create all source code, migrations, Docker files, tests, synthetic fixtures, docs, offline packaging scripts, and frontend/backend functionality required by the specification.
+
+Important execution rules:
+
+1. Do not ask me design questions. Resolve implementation details using the specification's stated priorities.
+2. Patient-data isolation and fail-safe clinical workflow are higher priority than convenience.
+3. The default ML path must be low-data normal-reference anomaly detection using standard Apache-licensed DINOv2 weights, separate route-specific reference banks, patch nearest-neighbour scoring, global/OOD scoring, and optional lightweight calibration. Do not replace this with conventional end-to-end supervised fine-tuning.
+4. Do not use Meta XRay-DINO, Microsoft RAD-DINO, VinDr-derived weights, or other research/non-commercial assets in the production default.
+5. Do not add Internet telemetry or runtime model downloads.
+6. Do not add TODOs, fake training, placeholder buttons, `pass`, incomplete endpoints, or mock production logic.
+7. The repository must contain only synthetic test DICOMs; do not download or commit patient datasets.
+8. Build the smallest robust architecture that satisfies the specification. Do not introduce Kubernetes, Kafka, Redis, Airflow, Spark, or unnecessary microservices.
+9. Use PostgreSQL-backed job claiming with `FOR UPDATE SKIP LOCKED` as specified.
+10. Ensure inference never outputs a named diagnosis or claims that an image is clinically normal. It is a prioritisation system.
+11. If an ML route/QC/model integrity step fails, fail safe to priority/unsupported behavior, never a reassuring result.
+12. The production Docker deployment must work offline once images and approved model assets are present.
+13. Run the full lint/type/test/integration suite yourself and fix failures before stopping.
+14. Implement the acceptance tests in 03_ACCEPTANCE_AND_TEST_PLAN.md, not just the application.
+15. Create clear README startup instructions and a final implementation report.
+
+When you finish, report:
+
+- what you implemented
+- exact commands to start it
+- exact commands to run tests
+- test results
+- repository tree summary
+- any optional-only item not implemented
+- any environment-specific limitation that prevented a test from executing
+
+Do not claim clinical accuracy or regulatory approval. Synthetic/public data tests establish software functionality only; the Australian client must perform local clinical validation before clinical deployment.

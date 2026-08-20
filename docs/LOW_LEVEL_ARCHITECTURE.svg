@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1160" viewBox="0 0 1800 1160" role="img" aria-labelledby="title desc">
+  <title id="title">Spine Triage AI low-level architecture</title>
+  <desc id="desc">Offline architecture showing DICOM and browser ingress, the HTTPS gateway, API, DICOM SCP, PostgreSQL job queue, worker, local storage, audit chain, and the route-specific DINOv2 anomaly detection pipeline.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f9f9"/>
+      <stop offset="1" stop-color="#edf2f3"/>
+    </linearGradient>
+    <linearGradient id="sidebar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#123744"/>
+      <stop offset="1" stop-color="#0d2934"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#17323d" flood-opacity=".10"/>
+    </filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#267987"/>
+    </marker>
+    <marker id="arrowDark" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#355a65"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a36a31"/>
+    </marker>
+    <style>
+      .page { fill: url(#bg); }
+      .title { fill: #15333f; font-family: "Segoe UI", Arial, sans-serif; font-size: 30px; font-weight: 700; }
+      .subtitle { fill: #617781; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; }
+      .section { fill: #58717a; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2px; }
+      .boundary { fill: none; stroke: #b6c8cc; stroke-width: 1.5; stroke-dasharray: 8 7; }
+      .boundary-label { fill: #6b828a; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+      .card { fill: #ffffff; stroke: #cfdbde; stroke-width: 1.2; }
+      .card-dark { fill: #183f4b; stroke: #2b6471; stroke-width: 1.2; }
+      .card-ml { fill: #eff8f6; stroke: #a9cfca; stroke-width: 1.2; }
+      .card-model { fill: #f4f1fb; stroke: #c8bfe1; stroke-width: 1.2; }
+      .card-title { fill: #183943; font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+      .card-title-light { fill: #ffffff; font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+      .body { fill: #607680; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+      .body-dark { fill: #d0e0e3; font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+      .mono { fill: #53717a; font-family: Consolas, "Courier New", monospace; font-size: 11px; }
+      .mono-light { fill: #afd0d5; font-family: Consolas, "Courier New", monospace; font-size: 11px; }
+      .port { fill: #176d79; font-family: Consolas, "Courier New", monospace; font-size: 11px; font-weight: 700; }
+      .tag { fill: #e3f1ef; stroke: #b6d9d3; stroke-width: 1; }
+      .tag-text { fill: #24636a; font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+      .flow { fill: none; stroke: #267987; stroke-width: 2.2; marker-end: url(#arrow); }
+      .flow-dark { fill: none; stroke: #355a65; stroke-width: 1.8; marker-end: url(#arrowDark); }
+      .flow-control { fill: none; stroke: #7c98a0; stroke-width: 1.5; stroke-dasharray: 6 5; marker-end: url(#arrowDark); }
+      .flow-safe { fill: none; stroke: #a36a31; stroke-width: 2; marker-end: url(#arrowAmber); }
+      .flow-label { fill: #52727b; font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 600; }
+      .number { fill: #1e7883; }
+      .number-text { fill: #ffffff; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+      .legend-text { fill: #607680; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; }
+      .safety { fill: #fff7e9; stroke: #e2bd80; stroke-width: 1.2; }
+      .safety-title { fill: #855522; font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; font-weight: 700; }
+      .safety-body { fill: #8b6a43; font-family: "Segoe UI", Arial, sans-serif; font-size: 11px; }
+    </style>
+  </defs>
+
+  <rect class="page" width="1800" height="1160"/>
+  <text class="title" x="46" y="55">Spine Triage AI · low-level architecture</text>
+  <text class="subtitle" x="46" y="82">Offline-first, route-specific anomaly detection appliance · synthetic/software architecture view · no clinical diagnosis output</text>
+  <rect x="1458" y="31" width="292" height="48" rx="10" fill="#e4f3ed" stroke="#afd5c6"/>
+  <circle cx="1480" cy="55" r="6" fill="#29926f"/>
+  <text x="1496" y="52" class="card-title" font-size="13">No runtime downloads</text>
+  <text x="1496" y="68" class="body">Approved model assets are local and hash-pinned</text>
+
+  <rect class="boundary" x="28" y="111" width="330" height="885" rx="16"/>
+  <text class="boundary-label" x="48" y="139">EDGE / TRUSTED OPERATOR ZONE</text>
+  <rect class="boundary" x="382" y="111" width="650" height="885" rx="16"/>
+  <text class="boundary-label" x="402" y="139">APPLICATION + DATA PLANE</text>
+  <rect class="boundary" x="1056" y="111" width="716" height="885" rx="16"/>
+  <text class="boundary-label" x="1076" y="139">ML / GOVERNANCE PLANE</text>
+
+  <!-- Edge -->
+  <rect class="card" filter="url(#shadow)" x="52" y="180" width="282" height="122" rx="12"/>
+  <circle class="number" cx="78" cy="207" r="14"/><text class="number-text" x="78" y="207">1</text>
+  <text class="card-title" x="104" y="211">PACS / DICOM SCU</text>
+  <text class="body" x="76" y="238">Research or synthetic study sender</text>
+  <text class="mono" x="76" y="261">C-ECHO / C-STORE</text>
+  <text class="port" x="76" y="282">SPINE_TRIAGE : 11112</text>
+
+  <rect class="card" filter="url(#shadow)" x="52" y="344" width="282" height="122" rx="12"/>
+  <circle class="number" cx="78" cy="371" r="14"/><text class="number-text" x="78" y="371">2</text>
+  <text class="card-title" x="104" y="375">LOCAL OPERATOR BROWSER</text>
+  <text class="body" x="76" y="402">Studies, datasets, models, audit</text>
+  <text class="mono" x="76" y="425">HTTPS · session + CSRF</text>
+  <text class="port" x="76" y="446">gateway : 8443</text>
+
+  <rect class="card" filter="url(#shadow)" x="52" y="508" width="282" height="122" rx="12"/>
+  <circle class="number" cx="78" cy="535" r="14"/><text class="number-text" x="78" y="535">3</text>
+  <text class="card-title" x="104" y="539">ADMIN / IMPORT TOOL</text>
+  <text class="body" x="76" y="566">Multipart DICOM or local fixture path</text>
+  <text class="mono" x="76" y="589">Argon2id auth · RBAC</text>
+  <text class="mono" x="76" y="610">PHI stays on appliance</text>
+
+  <path class="flow" d="M334 241 C365 241 365 520 420 520"/>
+  <text class="flow-label" x="347" y="338">DICOM association</text>
+  <path class="flow" d="M334 405 C366 405 368 215 420 215"/>
+  <text class="flow-label" x="348" y="392">TLS / browser API</text>
+  <path class="flow" d="M334 569 C367 569 370 280 420 280"/>
+  <text class="flow-label" x="346" y="548">authenticated upload</text>
+
+  <!-- Application plane -->
+  <rect class="card-dark" filter="url(#shadow)" x="420" y="170" width="260" height="112" rx="12"/>
+  <text class="card-title-light" x="444" y="202">HTTPS gateway · Caddy</text>
+  <text class="body-dark" x="444" y="227">TLS termination · security headers</text>
+  <text class="mono-light" x="444" y="249">/api/* → api:8000</text>
+  <text class="mono-light" x="444" y="268">/ → web:80</text>
+
+  <rect class="card" filter="url(#shadow)" x="420" y="335" width="260" height="150" rx="12"/>
+  <text class="card-title" x="444" y="368">Web service · Caddy</text>
+  <text class="body" x="444" y="394">Static React/Vite operations UI</text>
+  <text class="body" x="444" y="416">Role-aware sections + API client</text>
+  <text class="mono" x="444" y="444">Dashboard · Studies · Datasets</text>
+  <text class="mono" x="444" y="464">Models · Audit · Settings</text>
+
+  <rect class="card" filter="url(#shadow)" x="720" y="170" width="270" height="150" rx="12"/>
+  <text class="card-title" x="744" y="203">FastAPI application</text>
+  <text class="body" x="744" y="229">Auth · RBAC · CSRF · REST routes</text>
+  <text class="body" x="744" y="251">DICOM import · datasets · jobs</text>
+  <text class="body" x="744" y="273">models · inference · audit</text>
+  <text class="mono" x="744" y="299">api:8000 · PHI-redacted logs</text>
+
+  <rect class="card" filter="url(#shadow)" x="420" y="520" width="260" height="150" rx="12"/>
+  <text class="card-title" x="444" y="553">DICOM SCP</text>
+  <text class="body" x="444" y="579">AE title + calling-AE allowlist</text>
+  <text class="body" x="444" y="601">CIDR check · size limit · quarantine</text>
+  <text class="mono" x="444" y="628">pynetdicom · C-ECHO / C-STORE</text>
+  <text class="mono" x="444" y="650">raw input → original storage</text>
+
+  <rect class="card" filter="url(#shadow)" x="720" y="365" width="270" height="150" rx="12"/>
+  <text class="card-title" x="744" y="398">Worker process</text>
+  <text class="body" x="744" y="424">Claim jobs with row-level locking</text>
+  <text class="mono" x="744" y="449">FOR UPDATE SKIP LOCKED</text>
+  <text class="body" x="744" y="475">heartbeat · progress · retries</text>
+  <text class="body" x="744" y="497">ingestion · build · validation</text>
+
+  <rect class="card" filter="url(#shadow)" x="420" y="725" width="260" height="142" rx="12"/>
+  <text class="card-title" x="444" y="758">PostgreSQL 16</text>
+  <text class="body" x="444" y="784">Users · studies · images · labels</text>
+  <text class="body" x="444" y="806">datasets · jobs · model versions</text>
+  <text class="mono" x="444" y="832">audit_events · system_config</text>
+  <text class="mono" x="444" y="852">postgres:5432 · internal only</text>
+
+  <rect class="card" filter="url(#shadow)" x="720" y="565" width="270" height="142" rx="12"/>
+  <text class="card-title" x="744" y="598">Local file volumes</text>
+  <text class="body" x="744" y="624">/data/original · raw DICOM</text>
+  <text class="body" x="744" y="646">/data/derived · header-free pixels</text>
+  <text class="body" x="744" y="668">/data/models · immutable bundles</text>
+  <text class="mono" x="744" y="691">app_data · least-privilege mounts</text>
+
+  <rect class="safety" x="420" y="908" width="570" height="62" rx="10"/>
+  <text class="safety-title" x="444" y="934">FAIL-SAFE WORKFLOW GUARANTEE</text>
+  <text class="safety-body" x="444" y="954">Route/QC/model/inference failure → UNSUPPORTED_QC or priority review; never a reassuring result or named diagnosis.</text>
+
+  <!-- Application flows -->
+  <path class="flow" d="M680 226 H720"/>
+  <path class="flow-control" d="M680 409 H720"/>
+  <text class="flow-label" x="690" y="397">static UI</text>
+  <path class="flow" d="M550 520 V485"/>
+  <text class="flow-label" x="560" y="507">accepted study</text>
+  <path class="flow" d="M680 595 C700 595 704 440 720 440"/>
+  <text class="flow-label" x="686" y="573">ingestion job</text>
+  <path class="flow-control" d="M805 515 V725 H680"/>
+  <text class="flow-label" x="813" y="628">claim / progress</text>
+  <path class="flow-control" d="M720 660 H680"/>
+  <path class="flow-control" d="M720 795 H680"/>
+  <text class="flow-label" x="682" y="784">SQL records</text>
+
+  <!-- ML plane -->
+  <rect class="card-ml" filter="url(#shadow)" x="1090" y="170" width="300" height="118" rx="12"/>
+  <text class="card-title" x="1116" y="203">1 · Route selection + QC</text>
+  <text class="body" x="1116" y="229">Metadata/rule router, supported modality</text>
+  <text class="body" x="1116" y="251">quality gates, unsupported behavior</text>
+  <text class="mono" x="1116" y="273">AP · LAT · PA · LATERAL · CR</text>
+
+  <rect class="card-ml" filter="url(#shadow)" x="1430" y="170" width="300" height="118" rx="12"/>
+  <text class="card-title" x="1456" y="203">2 · Canonical preprocessing</text>
+  <text class="body" x="1456" y="229">VOI/windowing · MONOCHROME handling</text>
+  <text class="body" x="1456" y="251">aspect padding · conservative masking</text>
+  <text class="mono" x="1456" y="273">518 × 518 · deterministic transform</text>
+
+  <rect class="card-ml" filter="url(#shadow)" x="1090" y="350" width="300" height="130" rx="12"/>
+  <text class="card-title" x="1116" y="383">3 · Offline DINOv2 ViT-S/14</text>
+  <text class="body" x="1116" y="409">Standard Apache-2.0 weights only</text>
+  <text class="body" x="1116" y="431">manifest + SHA-256 verification</text>
+  <text class="mono" x="1116" y="458">local model_assets · no network</text>
+
+  <rect class="card-ml" filter="url(#shadow)" x="1430" y="350" width="300" height="130" rx="12"/>
+  <text class="card-title" x="1456" y="383">4 · Feature extraction</text>
+  <text class="body" x="1456" y="409">Normalised global CLS embedding</text>
+  <text class="body" x="1456" y="431">spatial patch tokens, bounded to 512</text>
+  <text class="mono" x="1456" y="458">frozen features · route-specific</text>
+
+  <rect class="card-ml" filter="url(#shadow)" x="1090" y="540" width="300" height="140" rx="12"/>
+  <text class="card-title" x="1116" y="573">5 · Reference banks</text>
+  <text class="body" x="1116" y="599">Separate REFERENCE_NORMAL bank per route</text>
+  <text class="body" x="1116" y="621">MiniBatchKMeans prototype reduction</text>
+  <text class="mono" x="1116" y="648">frozen dataset · no cross-purpose leakage</text>
+
+  <rect class="card-ml" filter="url(#shadow)" x="1430" y="540" width="300" height="140" rx="12"/>
+  <text class="card-title" x="1456" y="573">6 · Anomaly scoring</text>
+  <text class="body" x="1456" y="599">patch nearest-neighbour distance</text>
+  <text class="body" x="1456" y="621">global OOD Mahalanobis / safe fallback</text>
+  <text class="mono" x="1456" y="648">patch + global aggregation</text>
+
+  <rect class="card-model" filter="url(#shadow)" x="1090" y="740" width="300" height="136" rx="12"/>
+  <text class="card-title" x="1116" y="773">7 · Calibration (optional)</text>
+  <text class="body" x="1116" y="799">Small labelled calibration set</text>
+  <text class="body" x="1116" y="821">lightweight route logistic selector</text>
+  <text class="mono" x="1116" y="848">threshold + target sensitivity</text>
+
+  <rect class="card-dark" filter="url(#shadow)" x="1430" y="740" width="300" height="136" rx="12"/>
+  <text class="card-title-light" x="1456" y="773">8 · Priority result</text>
+  <text class="body-dark" x="1456" y="799">PRIORITY_REVIEW</text>
+  <text class="body-dark" x="1456" y="821">STANDARD_REVIEW</text>
+  <text class="body-dark" x="1456" y="843">UNSUPPORTED_QC</text>
+
+  <!-- ML flows -->
+  <path class="flow" d="M990 440 C1030 440 1045 229 1090 229"/>
+  <text class="flow-label" x="1005" y="355">worker inference</text>
+  <path class="flow" d="M1390 229 H1430"/>
+  <path class="flow" d="M1580 288 V350"/>
+  <path class="flow" d="M1390 415 H1430"/>
+  <path class="flow" d="M1580 480 V540"/>
+  <path class="flow" d="M1390 610 H1430"/>
+  <path class="flow" d="M1580 680 V740"/>
+  <path class="flow-safe" d="M1240 680 V910 H990"/>
+  <text class="flow-label" x="1250" y="713" fill="#8b632f">QC/model failure path</text>
+  <path class="flow" d="M1390 808 H1430"/>
+  <path class="flow-control" d="M1000 795 C1040 795 1048 808 1090 808"/>
+  <text class="flow-label" x="1007" y="783">labelled calibration</text>
+
+  <rect class="card-model" x="1090" y="915" width="640" height="55" rx="10"/>
+  <text class="card-title" x="1116" y="948">Model governance: dataset freeze → build → held-out validation → lock / activate → immutable bundle hash</text>
+  <path class="flow-control" d="M850 725 C850 895 980 942 1090 942"/>
+
+  <!-- Audit and network annotations -->
+  <path class="flow-control" d="M850 320 V365"/>
+  <text class="flow-label" x="858" y="348">audit + job writes</text>
+  <rect class="tag" x="398" y="1010" width="144" height="27" rx="13"/>
+  <text class="tag-text" x="470" y="1027" text-anchor="middle">ingress network</text>
+  <rect class="tag" x="553" y="1010" width="180" height="27" rx="13"/>
+  <text class="tag-text" x="643" y="1027" text-anchor="middle">sovereign_internal</text>
+  <rect class="tag" x="744" y="1010" width="196" height="27" rx="13"/>
+  <text class="tag-text" x="842" y="1027" text-anchor="middle">encrypted secret mount</text>
+
+  <!-- Legend -->
+  <line class="flow" x1="1090" y1="1031" x2="1150" y2="1031"/>
+  <text class="legend-text" x="1160" y="1035">data / inference flow</text>
+  <line class="flow-control" x1="1300" y1="1031" x2="1360" y2="1031"/>
+  <text class="legend-text" x="1370" y="1035">control / audit / job state</text>
+  <line class="flow-safe" x1="1540" y1="1031" x2="1600" y2="1031"/>
+  <text class="legend-text" x="1610" y="1035">fail-safe path</text>
+
+  <text class="subtitle" x="46" y="1115">Scope: software and deployment architecture only. Synthetic fixtures establish functionality; local clinical validation remains the deployer's responsibility.</text>
+</svg>

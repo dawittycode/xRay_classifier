@@ -1,0 +1,30 @@
+services:
+  api:
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:////data/spine_ai.db
+      DATABASE_PASSWORD_FILE: ""
+      BOOTSTRAP_ADMIN_PASSWORD_FILE: ""
+      BOOTSTRAP_ADMIN_PASSWORD: admin
+      TEST_BACKBONE: tiny
+      RESEARCH_UPLOADS: "true"
+      ALLOW_RESEARCH_LOCK: "true"
+    ports: ["8000:8000"]
+    volumes: ["./data:/data"]
+  worker:
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:////data/spine_ai.db
+      DATABASE_PASSWORD_FILE: ""
+      TEST_BACKBONE: tiny
+      ALLOW_RESEARCH_LOCK: "true"
+    volumes: ["./data:/data"]
+  dicom-scp:
+    environment:
+      APP_ENV: development
+      DATABASE_URL: sqlite:////data/spine_ai.db
+      DATABASE_PASSWORD_FILE: ""
+      DATA_ROOT: /data/original
+    volumes: ["./data:/data"]
+  postgres:
+    profiles: []

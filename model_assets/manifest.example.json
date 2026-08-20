@@ -1,0 +1,7 @@
+{
+  "backbone_id": "dinov2_vits14",
+  "licence": "Apache-2.0",
+  "path": "/secure/approved-assets/dinov2_vits14.pth",
+  "sha256": "replace-with-client-verified-sha256",
+  "source": "standard DINOv2 release; locally supplied and reviewed"
+}

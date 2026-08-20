@@ -1,0 +1,107 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: spine_ai
+      POSTGRES_USER: spine_ai
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    networks: [sovereign_internal]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spine_ai -d spine_ai"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  migrate:
+    image: spine-triage-api:offline
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://spine_ai:__SPINE_DB_PASSWORD__@postgres:5432/spine_ai
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [sovereign_internal]
+    restart: "no"
+  api:
+    image: spine-triage-api:offline
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cpu}
+    environment:
+      DATABASE_URL: postgresql+psycopg://spine_ai:__SPINE_DB_PASSWORD__@postgres:5432/spine_ai
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      DATA_ROOT: /data/original
+      DERIVED_ROOT: /data/derived
+      MODEL_ROOT: /data/models
+      MODEL_ASSET_MANIFEST: /model_assets/manifest.json
+      APP_ENV: production
+      CSRF_SECURE: "true"
+      BOOTSTRAP_ADMIN_PASSWORD_FILE: /run/secrets/postgres_password
+    volumes: ["app_data:/data", "./model_assets:/model_assets:ro"]
+    secrets: [postgres_password]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [ingress, sovereign_internal]
+  worker:
+    image: spine-triage-api:offline
+    command: ["python", "-c", "from spine_ai.jobs.worker import worker_loop; worker_loop()"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://spine_ai:__SPINE_DB_PASSWORD__@postgres:5432/spine_ai
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      DATA_ROOT: /data/original
+      DERIVED_ROOT: /data/derived
+      MODEL_ROOT: /data/models
+      MODEL_ASSET_MANIFEST: /model_assets/manifest.json
+      APP_ENV: production
+    volumes: ["app_data:/data", "./model_assets:/model_assets:ro"]
+    secrets: [postgres_password]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [sovereign_internal]
+  dicom-scp:
+    image: spine-triage-api:offline
+    command: ["python", "-c", "from spine_ai.dicom.scp import start_scp; start_scp()"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://spine_ai:__SPINE_DB_PASSWORD__@postgres:5432/spine_ai
+      DATABASE_PASSWORD_FILE: /run/secrets/postgres_password
+      DATA_ROOT: /data/original
+      DICOM_BIND_HOST: 0.0.0.0
+      DICOM_BIND_PORT: 11112
+    volumes: ["app_data:/data"]
+    secrets: [postgres_password]
+    ports: ["11112:11112"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks: [ingress, sovereign_internal]
+  web:
+    build: {context: ., dockerfile: Dockerfile.web}
+    image: spine-triage-web:offline
+    networks: [ingress]
+  gateway:
+    image: caddy:2-alpine
+    volumes: ["./gateway/Caddyfile:/etc/caddy/Caddyfile:ro", "./frontend/dist:/srv:ro"]
+    ports: ["${GATEWAY_PORT:-8443}:8443"]
+    depends_on: [api, web]
+    networks: [ingress, sovereign_internal]
+networks:
+  ingress: {}
+  sovereign_internal:
+    internal: true
+volumes:
+  postgres_data: {}
+  app_data: {}
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
