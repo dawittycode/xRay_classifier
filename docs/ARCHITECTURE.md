@@ -1,5 +1,7 @@
 # Low-level architecture
 
+The standalone Mermaid source is available at [`LOW_LEVEL_ARCHITECTURE.mmd`](LOW_LEVEL_ARCHITECTURE.mmd); the rendered SVG is [`LOW_LEVEL_ARCHITECTURE.svg`](LOW_LEVEL_ARCHITECTURE.svg).
+
 The deployment is a small offline appliance. The `ingress` network contains only externally reachable application entry points; PostgreSQL and the worker are isolated on the internal `sovereign_internal` network. The gateway is the only published HTTP(S) endpoint, while the DICOM SCP is the only published DICOM endpoint.
 
 ```mermaid
